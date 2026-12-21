@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Internet & Online Tools - Mr. Katongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #faf5ff; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #7c3aed; color: white; padding: 12px 0; position: fixed; top: 0; left:0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 15s linear infinite; font-weight: 800; text-transform: uppercase; }
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 3rem; margin-bottom: 2rem; }
+        .rotating-text { display: inline-block; animation: rotateTitle 15s linear infinite; transform-origin: center; }
+        .selected { border-color: #7c3aed !important; background-color: #f3e8ff !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 0 !important; }
+            .scrolling-container, .rotating-section { display: none !important; }
+        }
+    </style>
+</head>
+<body class="p-4 pt-24 min-h-screen flex flex-col items-center">
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Prepared By Mr. Katongo • Form 1 ⊙ Basics of Internet & Online Tools • Comprehensive Assessment • Mr. Katongo</div>
+    </div>
+    
+    <div class="max-w-3xl w-full">
+        <div id="reg-box" class="bg-white p-10 rounded-[40px] shadow-2xl border border-purple-100 no-print">
+            <h2 class="text-2xl font-black text-purple-900 mb-6 uppercase">Form 1 Pupil's Registration</h2>
+            <p class="text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">Enter details to unlock the Internet & Online Tools Quiz</p>
+            <input type="text" id="sName" placeholder="Enter Full Name (Required)" class="w-full p-4 mb-4 border rounded-2xl outline-none focus:ring-4 focus:ring-purple-100 transition">
+            <input type="text" id="sId" placeholder="Enter Pupil's ID (Optional)" class="w-full p-4 mb-6 border rounded-2xl outline-none focus:ring-4 focus:ring-purple-100 transition">
+            <button onclick="start()" id="startB" disabled class="w-full bg-purple-600 text-white py-5 rounded-2xl font-black opacity-30 shadow-lg uppercase tracking-widest transition-all">Begin Assessment</button>
+        </div>
+
+        <div id="quiz-box" class="hidden bg-white p-10 rounded-[40px] shadow-2xl border border-purple-100 no-print">
+            <div class="flex justify-between items-center mb-8 border-b pb-4">
+                <div class="bg-purple-50 px-4 py-2 rounded-full border border-purple-100"><span id="timer" class="font-black text-purple-700">00:00</span></div>
+                <span id="prog" class="text-xs font-black text-slate-400 uppercase tracking-widest"></span>
+            </div>
+            <h2 id="qText" class="text-2xl font-bold text-slate-800 mb-10 leading-tight"></h2>
+            <div id="opts" class="space-y-4"></div>
+            <div class="flex justify-end mt-10">
+                <button id="nextB" disabled class="bg-purple-600 text-white px-12 py-4 rounded-2xl font-black shadow-lg disabled:opacity-20 uppercase tracking-widest">Next Question</button>
+            </div>
+        </div>
+
+        <div id="res-box" class="hidden space-y-8">
+            <div class="bg-white p-10 rounded-[40px] shadow-2xl border-b-[12px] border-purple-600 print-card">
+                <h2 class="text-3xl font-black text-slate-800 text-center uppercase mb-1 tracking-tight">Official ICT Report</h2>
+                <p class="text-center font-black text-purple-600 uppercase tracking-[0.2em] text-[10px] mb-1">TOPIC: INTERNET AND ONLINE TOOLS</p>
+                <p class="text-center font-black text-purple-600 uppercase tracking-[0.2em] text-[10px] mb-8">Approved by Mr. Katongo</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-6 rounded-3xl border border-purple-100">
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pupil's Name:</p><p id="rn" class="font-black text-slate-800 text-lg"></p></div>
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pupil's ID Number:</p><p id="ri" class="font-black text-slate-800 text-lg"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Number of Attempt(s)</p><p id="ra" class="font-black text-purple-600"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Time Elapsed:</p><p id="rt" class="font-black text-slate-800"></p></div>
+                </div>
+
+                <div class="text-center py-4">
+                    <p class="text-7xl font-black text-purple-600 mb-2"><span id="pct"></span>%</p>
+                    <p class="text-xl font-bold text-slate-700 uppercase">Total Marks: <span id="raw"></span></p>
+                    <p id="grade" class="mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest"></p>
+                    <p id="auto-status" class="mt-4 text-[10px] font-bold text-slate-400 uppercase italic">Processing The Results...</p>
+                </div>
+
+                <div class="mt-8 p-6 bg-purple-50 rounded-3xl border border-purple-100 italic">
+                    <p class="text-[10px] font-black text-purple-600 uppercase tracking-widest mb-2">Mr Katongo's Remarks:</p>
+                    <p id="remarks" class="text-slate-700 font-semibold leading-relaxed"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 no-print">
+                    <button id="submitBtn" onclick="submitToSheets()" class="bg-orange-500 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl hover:bg-orange-600 transition-all">Manual Processing</button>
+                    <button onclick="window.print()" class="bg-purple-600 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Print Report / PDF</button>
+                    <button onclick="restart()" class="bg-slate-800 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Retake Quiz</button>
+                </div>
+
+                <!-- Hidden affiliate banner (shown only after quiz finishes, hidden on retake & print) -->
+                <div id="affiliate-banner" class="hidden mt-8 p-6 bg-purple-50 rounded-3xl border border-purple-100 text-center no-print">
+                    <p class="text-sm font-bold text-slate-700 mb-3">
+                        For Entrepreneurial Teachers &amp; Business Owners: Promoting a school, tutoring service or shop online?
+                    </p>
+                    <a href="https://getstartedtiktok.partnerlinks.io/egmrswqbskhx"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-block bg-slate-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-800 transition-all">
+                        Get Started with TikTok Ads
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white p-10 rounded-[40px] shadow-xl border border-purple-100 print-card">
+                <h3 class="text-xl font-black text-slate-800 mb-8 border-b pb-4">Performance Review</h3>
+                <div id="revList" class="space-y-6"></div>
+                <div class="mt-12 pt-8 border-t text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Form 1 ⊙ ICT • Prepared by Mr. Katongo</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text bg-white px-10 py-5 rounded-full shadow-lg border-2 border-purple-100 font-black text-purple-700 uppercase text-xs tracking-widest">Prepared By Mr. Katongo</div>
+    </footer>
+
+    <script>
+        const data = [
+            {
+                question: "What is the 'Internet'?",
+                correctText: "A global network of interconnected computers",
+                rationale: "The internet is a vast 'network of networks' that allows computers worldwide to communicate using standard protocols.",
+                answerOptions: [
+                    {text: "A global network of interconnected computers", isCorrect: true},
+                    {text: "A software program for typing", isCorrect: false},
+                    {text: "A single computer located in America", isCorrect: false},
+                    {text: "A synonym for Google", isCorrect: false}
+                ]
+            },
+            {
+                question: "What does 'WWW' stand for?",
+                correctText: "World Wide Web",
+                rationale: "The World Wide Web is the system of interconnected hypertext documents accessed via the internet.",
+                answerOptions: [
+                    {text: "Web World Wide", isCorrect: false},
+                    {text: "World Wide Web", isCorrect: true},
+                    {text: "Western Web Works", isCorrect: false},
+                    {text: "Wireless Web Way", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which tool is primarily used to browse and view websites?",
+                correctText: "Web Browser",
+                rationale: "Browsers like Chrome, Firefox, and Safari translate HTML code into the visual websites we see.",
+                answerOptions: [
+                    {text: "Microsoft Excel", isCorrect: false},
+                    {text: "Web Browser", isCorrect: true},
+                    {text: "Search Engine", isCorrect: false},
+                    {text: "Operating System", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is the main purpose of a 'Search Engine'?",
+                correctText: "To help users find information on the web using keywords",
+                rationale: "Search engines (like Google or Bing) index the web so you can find specific content by typing queries.",
+                answerOptions: [
+                    {text: "To help users find information on the web using keywords", isCorrect: true},
+                    {text: "To create new websites", isCorrect: false},
+                    {text: "To send emails to friends", isCorrect: false},
+                    {text: "To repair broken hardware", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which of these is a safe online practice?",
+                correctText: "Using strong, unique passwords for different accounts",
+                rationale: "Unique passwords prevent a 'domino effect' where one hacked account leads to all your accounts being compromised.",
+                answerOptions: [
+                    {text: "Sharing your password with your best friend", isCorrect: false},
+                    {text: "Using strong, unique passwords for different accounts", isCorrect: true},
+                    {text: "Clicking on every pop-up ad that promises a prize", isCorrect: false},
+                    {text: "Using your birthdate as your only password", isCorrect: false}
+                ]
+            },
+            {
+                question: "What does 'HTTP' stand for in a website address?",
+                correctText: "Hypertext Transfer Protocol",
+                rationale: "HTTP is the protocol used for transmitting web pages over the internet.",
+                answerOptions: [
+                    {text: "High Tech Typing Program", isCorrect: false},
+                    {text: "Hypertext Transfer Protocol", isCorrect: true},
+                    {text: "Home Tool Technology Path", isCorrect: false},
+                    {text: "Hidden Text Transfer Process", isCorrect: false}
+                ]
+            },
+            {
+                question: "What indicates that a website is likely secure for sensitive transactions?",
+                correctText: "A padlock icon and 'HTTPS' in the address bar",
+                rationale: "The 'S' in HTTPS stands for 'Secure', meaning the data between you and the server is encrypted.",
+                answerOptions: [
+                    {text: "The website has many colorful images", isCorrect: false},
+                    {text: "A padlock icon and 'HTTPS' in the address bar", isCorrect: true},
+                    {text: "The website loads very slowly", isCorrect: false},
+                    {text: "The website address ends in .com", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is 'Phishing'?",
+                correctText: "A fraudulent attempt to steal sensitive info via fake emails/sites",
+                rationale: "Phishing involves tricking users into revealing passwords or credit card numbers by pretending to be a trusted entity.",
+                answerOptions: [
+                    {text: "A way to catch fish using a computer", isCorrect: false},
+                    {text: "A fraudulent attempt to steal sensitive info via fake emails/sites", isCorrect: true},
+                    {text: "Downloading a file very quickly", isCorrect: false},
+                    {text: "Setting up a new Wi-Fi router", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which online tool is used for real-time video communication?",
+                correctText: "Zoom / Google Meet",
+                rationale: "These are examples of VoIP (Voice over IP) and video conferencing tools used for online meetings.",
+                answerOptions: [
+                    {text: "Notepad", isCorrect: false},
+                    {text: "Adobe Photoshop", isCorrect: false},
+                    {text: "Zoom / Google Meet", isCorrect: true},
+                    {text: "Windows Media Player", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is a 'URL'?",
+                correctText: "The address of a unique resource on the internet",
+                rationale: "Uniform Resource Locator (URL) is the technical name for a web address.",
+                answerOptions: [
+                    {text: "A type of computer virus", isCorrect: false},
+                    {text: "The address of a unique resource on the internet", isCorrect: true},
+                    {text: "A button on the keyboard", isCorrect: false},
+                    {text: "A social media platform", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is 'Cloud Computing'?",
+                correctText: "Storing and accessing data over the internet instead of a local drive",
+                rationale: "Cloud services like Google Drive or iCloud allow you to access files from any device with an internet connection.",
+                answerOptions: [
+                    {text: "Computing that only works when it is raining", isCorrect: false},
+                    {text: "Storing and accessing data over the internet instead of a local drive", isCorrect: true},
+                    {text: "A way to make the computer run cooler", isCorrect: false},
+                    {text: "Using a computer without a monitor", isCorrect: false}
+                ]
+            },
+            {
+                question: "Why should you use 'Incognito' or 'Private' browsing mode?",
+                correctText: "To prevent the browser from saving history and cookies",
+                rationale: "Private mode ensures your local device doesn't keep a record of the sites you visited during that session.",
+                answerOptions: [
+                    {text: "To become invisible to hackers", isCorrect: false},
+                    {text: "To prevent the browser from saving history and cookies", isCorrect: true},
+                    {text: "To make the internet faster", isCorrect: false},
+                    {text: "To download files for free", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is a 'Firewall'?",
+                correctText: "A security system that monitors and controls network traffic",
+                rationale: "Firewalls act as a barrier between a trusted internal network and untrusted external networks (the internet).",
+                answerOptions: [
+                    {text: "A wall that protects servers from fire", isCorrect: false},
+                    {text: "A security system that monitors and controls network traffic", isCorrect: true},
+                    {text: "A program that deletes old files", isCorrect: false},
+                    {text: "A type of high-speed cable", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which of the following is a 'Social Media' tool?",
+                correctText: "Facebook / LinkedIn",
+                rationale: "Social media tools are designed for networking, sharing content, and community-based input.",
+                answerOptions: [
+                    {text: "Microsoft Word", isCorrect: false},
+                    {text: "Facebook / LinkedIn", isCorrect: true},
+                    {text: "Calculator", isCorrect: false},
+                    {text: "Control Panel", isCorrect: false}
+                ]
+            },
+            {
+                question: "What does 'Downloading' mean?",
+                correctText: "Receiving data from a remote system to your local device",
+                rationale: "When you save a file from a website to your computer, you are downloading it.",
+                answerOptions: [
+                    {text: "Sending a file to a friend", isCorrect: false},
+                    {text: "Receiving data from a remote system to your local device", isCorrect: true},
+                    {text: "Turning off the internet", isCorrect: false},
+                    {text: "Deleting a file from your hard drive", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is the danger of using 'Public Wi-Fi' for banking?",
+                correctText: "Unencrypted networks can allow hackers to intercept your data",
+                rationale: "Public Wi-Fi is often unsecured, meaning others on the same network might be able to 'see' your traffic.",
+                answerOptions: [
+                    {text: "It is too expensive", isCorrect: false},
+                    {text: "Unencrypted networks can allow hackers to intercept your data", isCorrect: true},
+                    {text: "It will drain your battery too fast", isCorrect: false},
+                    {text: "The bank will block your account", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is an 'ISP'?",
+                correctText: "Internet Service Provider",
+                rationale: "An ISP is the company (like Airtel, MTN, or Liquid) that provides you with access to the internet.",
+                answerOptions: [
+                    {text: "Internet Service Provider", isCorrect: true},
+                    {text: "Internal System Processor", isCorrect: false},
+                    {text: "International Search Program", isCorrect: false},
+                    {text: "Instant Software Patch", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is 'Two-Factor Authentication' (2FA)?",
+                correctText: "Using two different methods to verify your identity",
+                rationale: "2FA adds an extra layer of security, such as a password plus a code sent to your phone.",
+                answerOptions: [
+                    {text: "Logging in with two different names", isCorrect: false},
+                    {text: "Using two different methods to verify your identity", isCorrect: true},
+                    {text: "Having two different computers", isCorrect: false},
+                    {text: "Paying for the internet twice", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which part of an email address identifies the 'Domain'?",
+                correctText: "The part after the @ symbol",
+                rationale: "In 'name@example.com', 'example.com' is the domain indicating the host of the email service.",
+                answerOptions: [
+                    {text: "The part before the @ symbol", isCorrect: false},
+                    {text: "The part after the @ symbol", isCorrect: true},
+                    {text: "The @ symbol itself", isCorrect: false},
+                    {text: "The length of the password", isCorrect: false}
+                ]
+            },
+            {
+                question: "What should you do if you receive an email from an unknown sender with an attachment?",
+                correctText: "Do not open it and delete the email",
+                rationale: "Attachments from unknown senders are a common way to spread malware and viruses.",
+                answerOptions: [
+                    {text: "Open it immediately to see what it is", isCorrect: false},
+                    {text: "Do not open it and delete the email", isCorrect: true},
+                    {text: "Forward it to all your contacts", isCorrect: false},
+                    {text: "Reply and ask who they are", isCorrect: false}
+                ]
+            }
+        ];
+
+        let cur = 0, score = 0, history = [], t = 0, tInt, attempts = 0;
+        const iN = document.getElementById('sName'), iI = document.getElementById('sId'), sB = document.getElementById('startB');
+        
+        const validate = () => { 
+            sB.disabled = !(iN.value.trim().length > 0); 
+            sB.style.opacity = sB.disabled ? '0.3' : '1'; 
+        };
+        iN.oninput = validate; 
+
+        function start() {
+            attempts++; 
+            document.getElementById('reg-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            startTimer();
+            show();
+        }
+
+        function startTimer() {
+            t = 0;
+            clearInterval(tInt);
+            tInt = setInterval(() => {
+                t++;
+                let m = Math.floor(t / 60).toString().padStart(2, '0');
+                let s = (t % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function show() {
+            const q = data[cur];
+            document.getElementById('nextB').disabled = true;
+            document.getElementById('prog').innerText = `Question ${cur + 1} of ${data.length}`;
+            document.getElementById('qText').innerText = q.question;
+            const oD = document.getElementById('opts');
+            oD.innerHTML = '';
+            
+            const shuffled = [...q.answerOptions].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(o => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-5 border-2 border-slate-100 rounded-3xl font-bold text-slate-700 transition hover:border-purple-300";
+                b.innerText = o.text;
+                b.onclick = () => { 
+                    Array.from(oD.children).forEach(c => c.classList.remove('selected')); 
+                    b.classList.add('selected'); 
+                    b.dataset.c = o.isCorrect; 
+                    b.dataset.t = o.text; 
+                    document.getElementById('nextB').disabled = false; 
+                };
+                oD.appendChild(b);
+            });
+        }
+
+        document.getElementById('nextB').onclick = () => {
+            const sel = document.querySelector('.selected');
+            const isC = sel.dataset.c === "true";
+            if (isC) score++;
+            history.push({ q: data[cur].question, u: sel.dataset.t, c: data[cur].correctText, r: data[cur].rationale, isC });
+            cur++;
+            if (cur < data.length) show(); else finish();
+        };
+
+        function finish() {
+            clearInterval(tInt);
+            document.getElementById('quiz-box').classList.add('hidden');
+            document.getElementById('res-box').classList.remove('hidden');
+            document.getElementById('affiliate-banner').classList.remove('hidden');
+
+            const p = Math.round((score / data.length) * 100);
+            const name = iN.value.trim();
+
+            let remText = "";
+            if (p === 100) remText = `Outstanding, ${name}! You have a strong command of the Internet, web safety and online tools.`;
+            else if (p >= 80) remText = `Excellent work, ${name}. You clearly understand key Internet concepts and safe online habits.`;
+            else if (p >= 50) remText = `Well done, ${name}. You passed—review the rationales below to strengthen your online safety and tool skills.`;
+            else remText = `${name}, more study on Internet and online tools is needed. Please review the rationales below and retake the quiz.`;
+
+            document.getElementById('pct').innerText = p;
+            document.getElementById('raw').innerText = `${score} / ${data.length}`;
+            document.getElementById('rn').innerText = name;
+            document.getElementById('ri').innerText = iI.value.trim() || "Not Provided";
+            document.getElementById('ra').innerText = attempts; 
+            document.getElementById('rt').innerText = document.getElementById('timer').innerText;
+            document.getElementById('remarks').innerText = remText;
+
+            const g = document.getElementById('grade');
+            g.innerText = p >= 50 ? "RESULT: PASSED" : "RESULT: FAILED, RETAKE QUIZ";
+            g.className = `mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest ${p >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+            
+            const list = document.getElementById('revList');
+            list.innerHTML = '';
+            history.forEach((h, i) => {
+                const d = document.createElement('div');
+                d.className = `p-6 rounded-[30px] border-l-[10px] mb-4 ${h.isC ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                d.innerHTML = `
+                    <p class="font-black text-slate-800">${i + 1}. ${h.q}</p>
+                    <p class="text-xs mt-3"><b>${name}'s Choice:</b> ${h.u} ${h.isC ? '✅' : '❌'}</p>
+                    ${!h.isC ? `<p class="text-xs text-green-700"><b> Mr Katongo's Correct Answer:</b> ${h.c}</p>` : ''}
+                    <div class="mt-4 p-4 bg-white/60 rounded-2xl text-[10px] text-slate-600 border border-slate-100 italic">
+                        <b class="text-purple-600 uppercase tracking-widest block mb-1">Mr. Katongo's Rationale:</b>${h.r}
+                    </div>`;
+                list.appendChild(d);
+            });
+
+            // AUTOMATIC SUBMISSION TO GOOGLE SHEETS
+            submitToSheets(true);
+        }
+
+        function submitToSheets(isAuto = false) {
+            const btn = document.getElementById('submitBtn');
+            const statusEl = document.getElementById('auto-status');
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbzgT05HBRdUdtZNJMrbs6674BaAqC3NTOpdEIhDJGEQYQb871YIooRED5BwyU4ce-Jl/exec';
+
+            if (!isAuto) {
+                btn.innerText = "Processing...";
+                btn.disabled = true;
+            }
+
+            const payload = {
+                name: iN.value.trim(),
+                sid: iI.value.trim() || "N/A",
+                pct: Math.round((score / data.length) * 100),
+                duration: document.getElementById('timer').innerText,
+                subject: "ICT - Internet & Online Tools"
+            };
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                if (isAuto) {
+                    statusEl.innerText = "Results auto-processed successfully ✅";
+                    statusEl.className = "mt-4 text-[10px] font-bold text-green-600 uppercase italic";
+                }
+                btn.innerText = "Processed ✅";
+                btn.classList.replace('bg-orange-500', 'bg-green-600');
+                btn.disabled = true;
+            }).catch(error => {
+                console.error("Error:", error);
+                if (isAuto) {
+                    statusEl.innerText = "Auto-processed failed. Please use manual button.";
+                    statusEl.className = "mt-4 text-[10px] font-bold text-red-500 uppercase italic";
+                } else {
+                    btn.innerText = "Retry prossing";
+                    btn.disabled = false;
+                    alert("Processing failed. Check your connection.");
+                }
+            });
+        }
+
+        function restart() {
+            attempts++;
+            cur = 0;
+            score = 0;
+            history = [];
+            t = 0;
+
+            document.getElementById('timer').innerText = "00:00";
+            document.getElementById('auto-status').innerText = "Attempting automatic processing...";
+            document.getElementById('auto-status').className = "mt-4 text-[10px] font-bold text-slate-400 uppercase italic";
+            document.getElementById('submitBtn').innerText = "Manual Processing";
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').className = "bg-orange-500 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl hover:bg-orange-600 transition-all";
+
+            // Hide the results box and affiliate banner for the new attempt
+            document.getElementById('res-box').classList.add('hidden');
+            document.getElementById('affiliate-banner').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+
+            startTimer();
+            show();
+        }
+    </script>
+</body>
+</html>
